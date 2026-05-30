@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WebRAG — Navya Kapoor</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg: #faf7f4;
+  --surface: #ffffff;
+  --surface2: #f5f0eb;
+  --border: #e8ddd4;
+  --accent: #c8603a;
+  --accent2: #8b4a6b;
+  --accent3: #3a7c8b;
+  --text: #1a1208;
+  --muted: #8a7968;
+  --success: #3a6b4a;
+  --error: #8b3a3a;
+  --gold: #c8a43a;
+}
+
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden}
+
+/* Decorative background */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 0%, rgba(200,96,58,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 90% 100%, rgba(139,74,107,0.07) 0%, transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+/* Grain texture */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:0.4;
+}
+
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:48px 24px 80px}
+
+/* Header */
+header{margin-bottom:52px;animation:fadeDown 0.7s cubic-bezier(.22,1,.36,1) both}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+
+.logo{
+  font-family:'Playfair Display',serif;
+  font-size:15px;font-weight:700;
+  color:var(--accent);
+  letter-spacing:0.05em;
+  display:flex;align-items:center;gap:8px;
+}
+.logo::before{
+  content:'NK';
+  width:30px;height:30px;
+  background:var(--accent);
+  color:white;
+  border-radius:8px;
+  display:grid;place-items:center;
+  font-size:11px;font-weight:900;
+  letter-spacing:0.05em;
+}
+
+.tag{
+  font-size:10px;font-weight:500;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--muted);
+  border:1px solid var(--border);
+  padding:4px 10px;border-radius:100px;
+  background:var(--surface);
+}
+
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(42px,7vw,72px);
+  font-weight:900;
+  line-height:1.0;
+  letter-spacing:-0.02em;
+  margin-bottom:14px;
+}
+.hero-title .line2{
+  display:block;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+.hero-sub{
+  font-size:15px;color:var(--muted);line-height:1.7;
+  max-width:480px;font-weight:300;
+}
+
+.hero-meta{
+  margin-top:24px;
+  display:flex;align-items:center;gap:20px;
+  flex-wrap:wrap;
+}
+.meta-chip{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:500;color:var(--muted);
+  letter-spacing:0.05em;
+}
+.meta-chip .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);
+}
+
+/* Divider */
+.divider{
+  height:1px;background:linear-gradient(90deg,var(--accent),transparent);
+  margin:32px 0;opacity:0.3;
+}
+
+/* Cards */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:32px;
+  margin-bottom:20px;
+  box-shadow:0 2px 20px rgba(26,18,8,0.06);
+  animation:fadeUp 0.6s cubic-bezier(.22,1,.36,1) both;
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  opacity:0;transition:opacity 0.3s;
+}
+.card:focus-within::before{opacity:1;}
+.card:nth-child(1){animation-delay:0.1s}
+.card:nth-child(2){animation-delay:0.2s}
+
+.step-label{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:18px;
+}
+.step-num{
+  width:26px;height:26px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;border-radius:8px;
+  display:grid;place-items:center;
+  font-size:11px;font-weight:700;
+  font-family:'Outfit',sans-serif;
+  flex-shrink:0;
+}
+.step-title{
+  font-family:'Playfair Display',serif;
+  font-size:16px;font-weight:700;
+  color:var(--text);
+}
+.step-desc{font-size:12px;color:var(--muted);margin-left:auto;font-weight:400;}
+
+/* Input */
+.input-row{display:flex;gap:10px}
+
+input[type="text"],input[type="url"]{
+  flex:1;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:13px 18px;
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:400;
+  outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s,background 0.2s;
+}
+input:focus{
+  border-color:var(--accent);
+  background:var(--surface);
+  box-shadow:0 0 0 3px rgba(200,96,58,0.1);
+}
+input::placeholder{color:var(--muted)}
+
+button{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;border:none;border-radius:12px;
+  padding:13px 22px;
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+  white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 4px 15px rgba(200,96,58,0.3);
+}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(200,96,58,0.4)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Status */
+.status{
+  margin-top:12px;padding:10px 14px;
+  border-radius:10px;font-size:12px;
+  display:none;align-items:center;gap:8px;
+  font-weight:400;
+}
+.status.show{display:flex}
+.status.loading{background:rgba(200,96,58,0.08);border:1px solid rgba(200,96,58,0.2);color:var(--accent)}
+.status.success{background:rgba(58,107,74,0.08);border:1px solid rgba(58,107,74,0.2);color:var(--success)}
+.status.error{background:rgba(139,58,58,0.08);border:1px solid rgba(139,58,58,0.2);color:var(--error)}
+
+.spin{
+  width:13px;height:13px;
+  border:2px solid currentColor;
+  border-top-color:transparent;
+  border-radius:50%;
+  animation:spin 0.7s linear infinite;
+  flex-shrink:0;
+}
+
+/* Loaded URL pill */
+.url-pill{
+  display:none;align-items:center;gap:8px;
+  background:rgba(58,107,74,0.07);
+  border:1px solid rgba(58,107,74,0.2);
+  border-radius:10px;padding:8px 14px;
+  font-size:11px;color:var(--success);
+  margin-bottom:16px;word-break:break-all;
+  font-weight:500;
+}
+.url-pill.show{display:flex}
+.url-pill .dot{width:7px;height:7px;background:var(--success);border-radius:50%;flex-shrink:0;animation:pulse 2s infinite}
+
+/* Chat */
+#chatBox{
+  max-height:400px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:14px;
+  padding-right:4px;margin-bottom:18px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+
+.msg{display:flex;gap:10px;animation:fadeUp 0.3s ease}
+.msg.user{flex-direction:row-reverse}
+
+.av{
+  width:32px;height:32px;border-radius:10px;
+  display:grid;place-items:center;
+  font-size:11px;font-weight:700;flex-shrink:0;
+  font-family:'Playfair Display',serif;
+}
+.msg.user .av{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white}
+.msg.ai .av{background:linear-gradient(135deg,var(--accent3),#2a5a68);color:white}
+
+.bubble{
+  max-width:80%;padding:12px 16px;
+  border-radius:14px;font-size:13px;line-height:1.75;
+  font-weight:400;
+}
+.msg.user .bubble{
+  background:linear-gradient(135deg,rgba(200,96,58,0.12),rgba(139,74,107,0.1));
+  border:1px solid rgba(200,96,58,0.2);
+  border-top-right-radius:4px;
+}
+.msg.ai .bubble{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-top-left-radius:4px;
+  color:var(--text);
+}
+
+.typing{display:flex;gap:5px;padding:5px 0}
+.typing span{
+  width:7px;height:7px;background:var(--muted);
+  border-radius:50%;animation:bounce 1.2s infinite;
+}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+
+.empty{
+  text-align:center;padding:40px 20px;
+  color:var(--muted);font-size:13px;line-height:2.2;
+}
+.empty-icon{font-size:36px;margin-bottom:10px;display:block;opacity:0.6}
+.empty strong{color:var(--accent);font-weight:600}
+
+/* Flow steps */
+.flow{
+  display:flex;align-items:center;
+  flex-wrap:wrap;gap:0;
+  margin-top:28px;
+  justify-content:center;
+}
+.flow-box{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:12px 16px;
+  font-size:11px;text-align:center;
+  min-width:86px;
+  box-shadow:0 2px 8px rgba(26,18,8,0.05);
+}
+.flow-box span{font-size:20px;display:block;margin-bottom:4px}
+.flow-box p{color:var(--muted);font-weight:500;letter-spacing:0.05em}
+.arrow{color:var(--accent);font-size:18px;padding:0 6px;opacity:0.5}
+
+/* Footer signature */
+.sig{
+  text-align:center;margin-top:48px;
+  font-family:'Playfair Display',serif;
+  font-size:12px;color:var(--muted);
+  font-style:italic;letter-spacing:0.05em;
+}
+.sig span{color:var(--accent)}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="top-bar">
+      <div class="logo">Navya Kapoor</div>
+      <div class="tag">RAG · AI · NLP</div>
+    </div>
+
+    <h1 class="hero-title">
+      Web
+      <span class="line2">Intelligence.</span>
+    </h1>
+    <p class="hero-sub">Load any website, ask anything. Powered by RAG — Retrieval Augmented Generation with vector search & LLM.</p>
+
+    <div class="hero-meta">
+      <div class="meta-chip"><span class="dot"></span> FAISS Vector Store</div>
+      <div class="meta-chip"><span class="dot"></span> Groq LLaMA 3</div>
+      <div class="meta-chip"><span class="dot"></span> FastAPI Backend</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="flow">
+      <div class="flow-box"><span>🌐</span><p>URL Input</p></div>
+      <div class="arrow">→</div>
+      <div class="flow-box"><span>✂️</span><p>Chunking</p></div>
+      <div class="arrow">→</div>
+      <div class="flow-box"><span>🧮</span><p>Vectors</p></div>
+      <div class="arrow">→</div>
+      <div class="flow-box"><span>🔍</span><p>Retrieval</p></div>
+      <div class="arrow">→</div>
+      <div class="flow-box"><span>🤖</span><p>Answer</p></div>
+    </div>
+  </header>
+
+  <!-- Card 1 -->
+  <div class="card">
+    <div class="step-label">
+      <div class="step-num">01</div>
+      <div class="step-title">Load a Website</div>
+      <div class="step-desc">Paste any URL below</div>
+    </div>
+    <div class="input-row">
+      <input type="url" id="urlInput" placeholder="https://en.wikipedia.org/wiki/Artificial_intelligence"/>
+      <button id="loadBtn" onclick="loadURL()">Load 🚀</button>
+    </div>
+    <div class="status" id="loadStatus"></div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="card">
+    <div class="step-label">
+      <div class="step-num">02</div>
+      <div class="step-title">Ask Anything</div>
+      <div class="step-desc">AI answers from that site</div>
+    </div>
+
+    <div class="url-pill" id="urlPill">
+      <span class="dot"></span>
+      <span id="urlPillText"></span>
+    </div>
+
+    <div id="chatBox">
+      <div class="empty">
+        <span class="empty-icon">✦</span>
+        Load a website first —<br>then ask <strong>anything</strong> about it.
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="qInput" placeholder="What is this website about?" onkeydown="if(event.key==='Enter')ask()" disabled/>
+      <button id="askBtn" onclick="ask()" disabled>Ask ✦</button>
+    </div>
+    <div class="status" id="askStatus"></div>
+  </div>
+
+  <div class="sig">Built by <span>Navya Kapoor</span> — WebRAG Project</div>
+
+</div>
+
+<script>
+let currentUrl = null;
+
+async function loadURL(){
+  const url = document.getElementById('urlInput').value.trim();
+  if(!url) return alert('Please enter a URL first!');
+
+  const btn = document.getElementById('loadBtn');
+  const st = document.getElementById('loadStatus');
+  btn.disabled = true;
+  showSt(st,'loading','Scraping & indexing website...');
+
+  try{
+    const res = await fetch('/ingest',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url})
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.detail||'Error');
+
+    currentUrl = url;
+    showSt(st,'success','✓ ' + data.message);
+    document.getElementById('qInput').disabled = false;
+    document.getElementById('askBtn').disabled = false;
+    document.getElementById('urlPillText').textContent = url;
+    document.getElementById('urlPill').classList.add('show');
+    document.getElementById('chatBox').innerHTML = '';
+    addMsg('ai','Website loaded! Ask me anything about it 🎯');
+  }catch(e){
+    showSt(st,'error','✕ ' + e.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function ask(){
+  const q = document.getElementById('qInput').value.trim();
+  if(!q||!currentUrl) return;
+
+  addMsg('user',q);
+  document.getElementById('qInput').value='';
+  document.getElementById('askBtn').disabled = true;
+
+  const tid = 'ty_'+Date.now();
+  addTyping(tid);
+
+  try{
+    const res = await fetch('/ask',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:q,url:currentUrl})
+    });
+    const data = await res.json();
+    removeEl(tid);
+    if(!res.ok) throw new Error(data.detail||'Error');
+    addMsg('ai',data.answer);
+  }catch(e){
+    removeEl(tid);
+    addMsg('ai','✕ Error: '+e.message);
+  }finally{
+    document.getElementById('askBtn').disabled = false;
+  }
+}
+
+function addMsg(role,text){
+  const box = document.getElementById('chatBox');
+  const d = document.createElement('div');
+  d.className = 'msg '+role;
+  const initial = role==='user'?'N':'AI';
+  d.innerHTML = `<div class="av">${initial}</div><div class="bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addTyping(id){
+  const box = document.getElementById('chatBox');
+  const d = document.createElement('div');
+  d.className='msg ai';d.id=id;
+  d.innerHTML='<div class="av">AI</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function removeEl(id){document.getElementById(id)?.remove()}
+
+function showSt(el,type,msg){
+  el.className='status show '+type;
+  el.innerHTML = type==='loading'
+    ?`<div class="spin"></div><span>${msg}</span>`
+    :`<span>${msg}</span>`;
+}
+</script>
+</body>
+</html>
